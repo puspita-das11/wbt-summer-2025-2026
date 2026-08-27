@@ -62,7 +62,7 @@ if (empty($_POST["email"])) {
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $emailErr = "invalid email formate";
     }
-}
+} 
           
    // Password
 
@@ -91,13 +91,32 @@ if (empty($_POST["password"])) {
         if (!in_array($country, $countries)) {
             $countryErr = "Please select a valid country";
         }
-    } 
-          $isValid = !$nameErr && !$postalErr && !$dobErr
+    } $isValid = !$nameErr && !$postalErr && !$dobErr
         && !$emailErr && !$passwordErr && !$countryErr;
 
+    if ($isValid) {
+        $dbHost = "localhost";
+        $dbUser = "root";
+        $dbPass = "";
+        $dbName = "portfolio_db";
+
+        $conn = mysqli_connect($dbHost, $dbUser, $dbPass, $dbName);
+        if (!$conn) {
+            die("Connection failed: " . mysqli_connect_error());
+        }
+
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+
+        $stmt = mysqli_prepare($conn, "INSERT INTO registration(name, postal, dob, email, password, country) VALUES (?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt, "ssssss", $name, $postal, $dob, $email, $hashedPassword, $country);
+        mysqli_stmt_execute($stmt);
+
+        mysqli_stmt_close($stmt);
+        mysqli_close($conn);
+    }
 }
 ?>
-    
+
 
 
                       
